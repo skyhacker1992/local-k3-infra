@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-ingress
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argo-cd.git
+    targetRevision: main
+    path: manifests/base
+    helm:
+      parameters:
+        - name: server.ingress.enabled
+          value: "true"
+        - name: server.ingress.hosts[0]
+          value: "argocd.naturallyartificialofpennsylvania.com"   # ← Change if needed
+        - name: server.ingress.tls[0].hosts[0]
+          value: "argocd.naturallyartificialofpennsylvania.com"
+        - name: server.ingress.tls[0].secretName
+          value: argocd-tls
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

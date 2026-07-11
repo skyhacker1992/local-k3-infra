@@ -1,0 +1,37 @@
+# Basic configuration for kube-prometheus-stack
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+grafana:
+  enabled: true
+  adminPassword: "admin"          # Change this later!
+  ingress:
+    enabled: false                # We'll access via port-forward for now
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+alertmanager:
+  enabled: true
+
+# Scrape Kubernetes components
+kubelet:
+  enabled: true
+kubeApiServer:
+  enabled: true
+kubeControllerManager:
+  enabled: true
+kubeScheduler:
+  enabled: true
+kubeProxy:
+  enabled: true

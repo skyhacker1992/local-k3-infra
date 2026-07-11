@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: localstack
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: localstack
+  template:
+    metadata:
+      labels:
+        app: localstack
+    spec:
+      containers:
+      - name: localstack
+        image: localstack/localstack:4.4.0          # ← Pinned older version (no auth required)
+        env:
+        - name: SERVICES
+          value: "s3,ec2,iam,lambda,dynamodb,rds,cloudformation,route53,sts,sqs,sns,cloudwatch,events,apigateway"
+        - name: DEBUG
+          value: "1"
+        ports:
+        - containerPort: 4566

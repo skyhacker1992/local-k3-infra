@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+    environment {
+        TF_LOG      = "DEBUG"
+        TF_LOG_PATH = "${WORKSPACE}/terraform.log"
+        TF_IN_AUTOMATION = 'true'
+        TF_CLI_ARGS = "-no-color"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                dir('terraform/localstack-demo') {
+                    sh 'terraform init'
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                dir('terraform/localstack-demo') {
+                    sh 'terraform plan -out=tfplan'
+                }
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                dir('terraform/localstack-demo') {
+                    sh 'terraform apply -auto-approve tfplan'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            dir('terraform/localstack-demo') {
+                sh 'terraform show tfplan || true'
+            }
+        }
+    }
+}
